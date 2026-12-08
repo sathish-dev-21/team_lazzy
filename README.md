@@ -1,6 +1,6 @@
 # Free Fire Guild Recruitment
 
-A responsive, no-build guild recruitment landing page made with plain HTML, CSS, and JavaScript. It includes guild and leadership details, editable rules, and a validated player profile application with an optional WhatsApp hand-off.
+A responsive, no-build guild recruitment landing page made with plain HTML, CSS, and JavaScript. It includes guild and leadership details, editable rules, and a validated player profile application sent through Web3Forms after a review step.
 
 ## Run locally
 
@@ -8,11 +8,11 @@ Open `index.html` in a browser, or serve this folder with any static-file server
 
 ## Personalize the guild
 
-Edit the `GUILD_CONFIG` object near the top of `script.js`. It contains TEAM LAZZY's name, tagline, guild ID/server/level/member activity, leader profiles, all ten rules, social URLs, and the WhatsApp admin number.
+Edit the `GUILD_CONFIG` object near the top of `script.js`. It contains TEAM LAZZY's name, tagline, guild ID/server/level/member activity, leader profiles, all ten rules, and footer social links.
 
 - Update the guild details and rules in `GUILD_CONFIG` if they change. The guild logo and leader portraits are optimized images in `assets/`.
-- Add real YouTube, Instagram, and Discord links as full `https://` URLs. Unconfigured links stay non-clickable.
-- Set `whatsappNumber` to the guild admin's number including country code and digits only (no `+`, spaces, or punctuation). It is blank by default. Applicants review their details first, then must press **Send** in WhatsApp; the form does not send or store applications itself.
+- Edit the `socials` array to change the YouTube, both Instagram, Discord, and WhatsApp Channel footer links. Each entry has a label, icon, and full `https://` URL; links with an empty or invalid URL stay non-clickable.
+- The player application uses the separate TEAM LAZZY Web3Forms access key in the hidden `access_key` input in `index.html`. The key is included in this static page and can be inspected by visitors; restrict it to the deployed domain in Web3Forms if supported. Submission emails go to the recipient configured for that key. Applicants review their details before submitting; the page does not store applications.
 - Update the labeled inputs and options in `index.html` if you want to change the application questions.
 - Replace `favicon.svg` and the images in `assets/` if the guild branding or profile artwork changes. The hero uses the TEAM LAZZY logo; leader cards use the supplied leader and co-leader images.
 

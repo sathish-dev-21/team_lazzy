@@ -1,6 +1,6 @@
 "use strict";
 
-// Edit guild details, rules, links, and the admin's WhatsApp number here.
+// Edit guild details, rules, links, and the Web3Forms access key here.
 const GUILD_CONFIG = {
     name: "TEAM LAZZY",
     initials: "TL",
@@ -43,12 +43,13 @@ const GUILD_CONFIG = {
         { title: "Double guild koodadhu", detail: "TEAM LAZZY-ku mattum loyal-a iru." },
         { title: "New members-ku help", detail: "Tips, sensitivity, settings share pannu." }
     ],
-    socials: {
-        youtube: "",
-        instagram: "",
-        discord: ""
-    },
-    whatsappNumber: ""
+    socials: [
+        { label: "YouTube", icon: "▶", url: "https://youtube.com/@teamlazzyofficial?si=uVypffunYRVX09G1" },
+        { label: "Instagram · Official", icon: "◎", url: "https://www.instagram.com/team_lazzy_official?lqvp=dm02OG9vOGF6bGxr" },
+        { label: "Instagram · TL Esports", icon: "◎", url: "https://www.instagram.com/tl_esports_in?dmpr=MXRrYnF0d3FuZG9pMg==" },
+        { label: "Discord", icon: "◉", url: "https://discord.gg/QyV3g2Buf" },
+        { label: "WhatsApp Channel", icon: "◉", url: "https://whatsapp.com/channel/0029VbEADNf8fewkJaxHqZ1E" }
+    ]
 };
 
 const byId = (id) => document.getElementById(id);
@@ -62,16 +63,11 @@ const safeUrl = (value) => {
     }
 };
 
-function renderSocialLinks(target, includeDiscord) {
+function renderSocialLinks(target) {
     if (!target) return;
-    const platforms = [
-        ["youtube", "YouTube"],
-        ["instagram", "Instagram"]
-    ];
-    if (includeDiscord) platforms.push(["discord", "Discord"]);
     target.replaceChildren();
-    platforms.forEach(([key, label]) => {
-        const url = safeUrl(GUILD_CONFIG.socials[key]);
+    GUILD_CONFIG.socials.forEach(({ label, icon, url: configuredUrl }) => {
+        const url = safeUrl(configuredUrl);
         const link = document.createElement(url ? "a" : "span");
         link.className = `social-link${url ? "" : " is-placeholder"}`;
         if (url) {
@@ -82,7 +78,10 @@ function renderSocialLinks(target, includeDiscord) {
         } else {
             link.setAttribute("aria-label", `${label} link not configured`);
         }
-        link.innerHTML = `<span aria-hidden="true">${key === "youtube" ? "▶" : key === "instagram" ? "◎" : "◉"}</span>${label}${url ? "" : " · ADD LINK"}`;
+        const iconElement = document.createElement("span");
+        iconElement.setAttribute("aria-hidden", "true");
+        iconElement.textContent = icon;
+        link.append(iconElement, document.createTextNode(`${label}${url ? "" : " · ADD LINK"}`));
         target.append(link);
     });
 }
@@ -137,7 +136,7 @@ function renderGuildDetails() {
         return card;
     }));
 
-    renderSocialLinks(byId("footerSocials"), true);
+    renderSocialLinks(byId("footerSocials"));
 }
 
 function escapeHtml(value) {
@@ -219,7 +218,8 @@ function initializeApplicationForm() {
     const status = byId("formMessage");
     const dialogStatus = byId("dialogStatus");
     let reviewedValues = null;
-    const fields = [...form.querySelectorAll("input, select, textarea")];
+    const fields = [...form.querySelectorAll("input, select, textarea")].filter((field) => field.type !== "hidden");
+    const submitButton = byId("submitApplication");
 
     const clearFieldError = (field) => {
         field.removeAttribute("aria-invalid");
@@ -265,6 +265,7 @@ function initializeApplicationForm() {
             return row;
         }));
         dialogStatus.textContent = "";
+        dialogStatus.classList.remove("success");
         dialog.showModal();
     };
 
@@ -281,25 +282,52 @@ function initializeApplicationForm() {
     dialog.addEventListener("click", (event) => {
         if (event.target === dialog) dialog.close();
     });
-    byId("whatsappSubmit").addEventListener("click", () => {
-        const number = String(GUILD_CONFIG.whatsappNumber || "").replace(/\D/g, "");
-        if (!number) {
-            dialogStatus.textContent = "WhatsApp is not configured yet. Add the guild admin's number in GUILD_CONFIG to enable this option.";
-            return;
+    submitButton.addEventListener("click", async () => {
+        if (!reviewedValues || submitButton.disabled) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Sending application…";
+        dialogStatus.textContent = "Sending your application…";
+        dialogStatus.classList.remove("success");
+        status.textContent = "";
+        status.classList.remove("success");
+
+        try {
+            const formData = new FormData(form);
+            formData.set("message", [
+                `Player application — ${GUILD_CONFIG.name}`,
+                "",
+                ...reviewedValues.map(({ label, value }) => `${label}: ${value}`)
+            ].join("\n"));
+
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                body: formData
+            });
+            const result = await response.json();
+
+            if (!response.ok || !result || (result.success !== true && result.success !== "true")) {
+                const serviceMessage = result && typeof result.message === "string"
+                    ? result.message
+                    : "The form service could not accept this application.";
+                throw new Error(serviceMessage);
+            }
+
+            form.reset();
+            fields.forEach(clearFieldError);
+            reviewedValues = null;
+            dialog.close();
+            status.textContent = "Your TEAM LAZZY application was sent successfully.";
+            status.classList.add("success");
+        } catch (error) {
+            const serviceMessage = error instanceof Error ? error.message : "";
+            dialogStatus.textContent = serviceMessage
+                ? `Your application could not be sent: ${serviceMessage}`
+                : "Your application could not be sent. Please try again.";
+        } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Submit application <span aria-hidden="true">↗</span>';
         }
-        if (number.length < 8 || number.length > 15) {
-            dialogStatus.textContent = "The WhatsApp number in GUILD_CONFIG must include the country code and contain 8–15 digits.";
-            return;
-        }
-        if (!reviewedValues) return;
-        const message = [
-            `Player application — ${GUILD_CONFIG.name}`,
-            "",
-            ...reviewedValues.map(({ label, value }) => `${label}: ${value}`),
-        ].join("\n");
-        const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-        dialogStatus.textContent = "WhatsApp opened. Review your message and press Send there to submit your application.";
     });
 }
 
