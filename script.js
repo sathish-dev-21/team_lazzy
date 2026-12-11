@@ -6,12 +6,12 @@ const GUILD_CONFIG = {
     initials: "TL",
     tagline: "BUILT TO CLUTCH",
     intro: "Active Free Fire players. Clear team calls. Respect the squad and help every member improve.",
-    recruitmentStatus: "GUILD LEVEL 5 · INDIA · TAMIL NADU",
+    recruitmentStatus: "GUILD LEVEL 6 · TAMILNADU · RANIPET",
     description: "TEAM LAZZY is a Free Fire guild built around activity, team communication, respect, and helping new members.",
     guildId: "3053955567",
-    region: "India · Tamil Nadu",
-    level: "Level 5",
-    memberCount: "45 / 45",
+    region: "Tamilnadu · Ranipet",
+    level: "Level 6",
+    memberCount: "45 / 55",
     activity: "106,968 pts",
     leaders: [
         {
